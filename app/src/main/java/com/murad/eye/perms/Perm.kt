@@ -8,6 +8,7 @@ enum class Perm(val title: String, val why: String) {
     USAGE_ACCESS("Usage access", "Counts screen time for each app."),
     EXACT_ALARMS("Alarms", "Sends the daily report at exactly 23:58."),
     BATTERY("Run in background", "Lets Guard keep watching when the screen is off."),
+    OVERLAY("Display over other apps", "Lets Guard cover an app whose daily time limit is used up."),
     SYSTEM_LOG("System access log", "Shows which app used your location, mic, camera and more. Needs a one-time computer step."),
 }
 

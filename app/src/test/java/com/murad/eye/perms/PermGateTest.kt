@@ -30,8 +30,8 @@ class PermGateTest {
 
     @Test
     fun progressLine() {
-        assertEquals("0 of 7 allowed", PermGate.progress(all(false)))
-        assertEquals("All 7 allowed", PermGate.progress(all(true)))
+        assertEquals("0 of 8 allowed", PermGate.progress(all(false)))
+        assertEquals("All 8 allowed", PermGate.progress(all(true)))
     }
 
     @Test

@@ -8,7 +8,7 @@ import android.content.Intent
 import com.murad.eye.collect.Schedules
 import java.time.LocalDate
 
-/** Fires at 23:58: report today, then set tomorrow's alarm. */
+/** Fires at the chosen time: set tomorrow's alarm, then send (yesterday for a morning send, today otherwise). */
 class SummaryReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val pending = goAsync()
@@ -16,7 +16,8 @@ class SummaryReceiver : BroadcastReceiver() {
         Thread {
             try {
                 Schedules.scheduleDailyReport(app)
-                SummaryRunner.sendDay(app, LocalDate.now())
+                val options = WebhookStore(app).options()
+                SummaryRunner.sendDay(app, options.dayFor(java.time.ZonedDateTime.now()))
             } finally {
                 pending.finish()
             }

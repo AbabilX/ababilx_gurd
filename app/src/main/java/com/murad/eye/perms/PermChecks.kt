@@ -29,6 +29,7 @@ object PermChecks {
         Perm.USAGE_ACCESS -> usageAccess(context)
         Perm.EXACT_ALARMS -> context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
         Perm.BATTERY -> context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
+        Perm.OVERLAY -> Settings.canDrawOverlays(context)
         Perm.SYSTEM_LOG -> has(context, Manifest.permission.DUMP)
     }
 
@@ -42,6 +43,7 @@ object PermChecks {
             Perm.USAGE_ACCESS -> activity.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, pkg))
             Perm.EXACT_ALARMS -> activity.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg))
             Perm.BATTERY -> activity.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg))
+            Perm.OVERLAY -> activity.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg))
             Perm.SYSTEM_LOG -> Unit
         }
     }
@@ -53,6 +55,7 @@ object PermChecks {
         Perm.USAGE_ACCESS -> R.drawable.ic_clock
         Perm.EXACT_ALARMS -> R.drawable.ic_alarm
         Perm.BATTERY -> R.drawable.ic_battery
+        Perm.OVERLAY -> R.drawable.ic_shield_key
         Perm.SYSTEM_LOG -> R.drawable.ic_terminal
     }
 

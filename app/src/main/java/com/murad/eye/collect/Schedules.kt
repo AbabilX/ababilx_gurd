@@ -10,17 +10,16 @@ import android.content.Intent
 import android.os.PersistableBundle
 import com.murad.eye.summary.SendJob
 import com.murad.eye.summary.SummaryReceiver
+import com.murad.eye.summary.WebhookStore
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-/** Everything Guard does on its own: collect every 15 min, report at 23:58. */
+/** Everything Guard does on its own: collect every 15 min, report once a day at the chosen time. */
 object Schedules {
 
     private const val COLLECT_JOB = 1
     private const val SEND_JOB = 2
-    private val REPORT_TIME: LocalTime = LocalTime.of(23, 58)
 
     fun ensureAll(context: Context) {
         scheduleCollect(context)
@@ -38,15 +37,10 @@ object Schedules {
         )
     }
 
-    /** Next 23:58 from now, in the phone's time zone. */
-    fun nextReportTime(now: ZonedDateTime): ZonedDateTime {
-        val today = now.with(REPORT_TIME).withSecond(0).withNano(0)
-        return if (now.isBefore(today)) today else today.plusDays(1)
-    }
-
     fun scheduleDailyReport(context: Context) {
         val alarms = context.getSystemService(AlarmManager::class.java)
-        val at = nextReportTime(ZonedDateTime.now(ZoneId.systemDefault())).toInstant().toEpochMilli()
+        // At the time chosen on the Daily report page (default 23:58).
+        val at = WebhookStore(context).options().nextSend(ZonedDateTime.now(ZoneId.systemDefault())).toInstant().toEpochMilli()
         val intent = PendingIntent.getBroadcast(
             context, 0, Intent(context, SummaryReceiver::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,

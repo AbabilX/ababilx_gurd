@@ -32,6 +32,23 @@ class WebhookStore(context: Context) {
         return true
     }
 
+    /** What to send and when (Daily report page). Defaults: everything, at 23:58. */
+    fun options(): ReportOptions = ReportOptions(
+        apps = prefs.getBoolean("o_apps", true),
+        screenTime = prefs.getBoolean("o_screen", true),
+        calls = prefs.getBoolean("o_calls", true),
+        notifications = prefs.getBoolean("o_notes", true),
+        time = java.time.LocalTime.of(prefs.getInt("o_hour", 23).coerceIn(0, 23), prefs.getInt("o_minute", 58).coerceIn(0, 59)),
+    )
+
+    fun saveOptions(o: ReportOptions) {
+        prefs.edit()
+            .putBoolean("o_apps", o.apps).putBoolean("o_screen", o.screenTime)
+            .putBoolean("o_calls", o.calls).putBoolean("o_notes", o.notifications)
+            .putInt("o_hour", o.time.hour).putInt("o_minute", o.time.minute)
+            .apply()
+    }
+
     fun turnOff() {
         prefs.edit().remove(URL).putBoolean(OFF, true).apply()
     }

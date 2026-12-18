@@ -28,7 +28,7 @@ class MainActivity : Activity() {
     private lateinit var settings: SettingsPage
     private lateinit var radar: RadarSweep
     private lateinit var pager: SwipePager
-    private var library = Library()
+    private var library = lastLibrary ?: Library()
     private var runningFilters = Filters()
     private var alertFilters = Filters()
     private var showCalls = false
@@ -104,15 +104,25 @@ class MainActivity : Activity() {
         val app = apps.firstOrNull { it.packageName == pkg }
             ?: AppUsage.group(library.access.filter { it.packageName == pkg }, library.running.filterKeys { it == pkg }).firstOrNull()
             ?: AppUsage(pkg, 0, 0, 0, 0, emptyList(), emptyList()) // e.g. only screen time so far
-        AppSheet(this, rows).show(app)
+        AppSheet(this, rows).show(app, library.screenTime[pkg] ?: 0)
     }
 
+    /** Draws what is already saved at once, then rescans Android's logs and draws again. */
     private fun refresh() {
         radar.start()
+        if (lastLibrary != null) render()
         loader.execute {
+            show(Library.load(applicationContext, labels), done = false)
             runCatching { Collectors.runAll(applicationContext) }
-            val loaded = Library.load(applicationContext, labels)
-            runOnUiThread { radar.stop(); if (!isFinishing) { library = loaded; render() } }
+            show(Library.load(applicationContext, labels), done = true)
+        }
+    }
+
+    private fun show(loaded: Library, done: Boolean) {
+        lastLibrary = loaded
+        runOnUiThread {
+            if (done) radar.stop()
+            if (!isFinishing) { library = loaded; render() }
         }
     }
 
@@ -142,5 +152,10 @@ class MainActivity : Activity() {
         }
         alerts.list.chips.removeAllViews()
         Range.entries.forEach { r -> alerts.list.chips.addView(Widgets.chip(this, r.label, alertFilters.range == r) { alertFilters = alertFilters.copy(range = r); render() }) }
+    }
+
+    private companion object {
+        /** Survives the screen being rebuilt (e.g. a theme switch), so nothing flashes empty. */
+        var lastLibrary: Library? = null
     }
 }

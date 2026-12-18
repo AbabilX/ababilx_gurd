@@ -32,15 +32,16 @@ object DailySummary {
         events: List<AccessEvent>,
         zone: ZoneId,
         counts: DayCounts,
+        options: ReportOptions = ReportOptions(),
         label: (String) -> String,
     ): String {
-        val rows = rowsFor(day, events, zone)
         val out = StringBuilder()
         out.appendLine("**🛡 AbabilX Guard — daily report, $day**").appendLine()
-        out.appendLine("Calls: ${counts.calls}").appendLine()
-        appendScreenTime(out, counts.screenTime, label)
-        appendAccessTable(out, rows, zone, label)
-        appendNotificationTable(out, counts.notificationsByApp, label)
+        // Only the sections the person chose on the Daily report page.
+        if (options.calls) out.appendLine("Calls: ${counts.calls}").appendLine()
+        if (options.screenTime) appendScreenTime(out, counts.screenTime, label)
+        if (options.apps) appendAccessTable(out, rowsFor(day, events, zone), zone, label)
+        if (options.notifications) appendNotificationTable(out, counts.notificationsByApp, label)
         return out.toString().trimEnd()
     }
 

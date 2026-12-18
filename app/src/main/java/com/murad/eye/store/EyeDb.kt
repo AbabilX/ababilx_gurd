@@ -6,7 +6,7 @@ import android.database.sqlite.SQLiteOpenHelper
 
 /** One local SQLite file. Unique keys make every save safe to repeat. */
 class EyeDb private constructor(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "eye.db", null, 2) {
+    SQLiteOpenHelper(context.applicationContext, "eye.db", null, 3) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -31,11 +31,18 @@ class EyeDb private constructor(context: Context) :
         )
         db.execSQL("CREATE INDEX notifications_time ON notifications (time)")
         createScreenTime(db)
+        createLimits(db)
     }
 
-    /** Version 2 adds screen time; older installs keep all their data. */
+    /** Version 2 adds screen time, version 3 app limits; older installs keep all their data. */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) createScreenTime(db)
+        if (oldVersion < 3) createLimits(db)
+    }
+
+    /** One row per limited app: minutes a day, and when its 24-hour lock ends (0 = not locked). */
+    private fun createLimits(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS app_limits (pkg TEXT PRIMARY KEY, minutes INTEGER NOT NULL, locked_until INTEGER NOT NULL DEFAULT 0)")
     }
 
     /** One row per day per app: milliseconds on screen. Rewritten as the day goes on. */

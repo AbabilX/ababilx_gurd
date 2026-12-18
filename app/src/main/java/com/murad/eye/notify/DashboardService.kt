@@ -14,6 +14,7 @@ import android.os.IBinder
 import android.widget.RemoteViews
 import com.murad.eye.R
 import com.murad.eye.collect.Collectors
+import com.murad.eye.limits.LimitWatcher
 import com.murad.eye.log.RunningApps
 import com.murad.eye.log.ScreenTime
 import com.murad.eye.store.EyeDb
@@ -45,6 +46,8 @@ class DashboardService : Service() {
         channel()
         startForeground(ID, placeholder(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         worker.post(tick)
+        // Time limits share this always-on service: it is what keeps watching.
+        LimitWatcher(this, worker).start()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY

@@ -43,7 +43,8 @@
 | 📈 **Home** | Today at a glance: running apps, background uses, calls, alerts, screen time, an hour-by-hour chart, what kind of data was used, and the top background apps. |
 | 🔎 **Search & filters** | By app, kind of data, background only, time range (24 h · 7 days · 30 days), call type. |
 | 🧩 **Per-app sheet** | Tap an app: everything it did, by day, with **Open · Force stop · Uninstall** at the top. |
-| 🗓 **Daily report** | At 23:58, an optional summary table posted to your own **AbabilX** chat webhook. Counts and times only — never message text, names or numbers. |
+| ⛔ **Time limits** | Give an app a daily limit (15 min – 3 h). Use it up and the app is **locked for 24 hours**: Guard covers it with a *Time's up* screen whenever it opens. A locked app's limit can only get shorter until the lock ends. |
+| 🗓 **Daily report** | An optional summary posted to your own **AbabilX** chat webhook. **You choose** what goes in (apps that used your data · screen time · calls · notifications per app) and **when** it is sent. Counts and times only — never message text, names or numbers. |
 
 ## Privacy promises
 
@@ -84,8 +85,9 @@ Call log · Notifications ┘                                                   
 | Call log | Your private call history |
 | Notification access | Saving notifications (encrypted) |
 | Usage access | Screen time per app |
-| Alarms | The 23:58 report, on time |
+| Alarms | The daily report, on time |
 | Run in background | Keep watching when the screen is off |
+| Display over other apps | Cover an app whose time limit is used up |
 | System access log (`DUMP`, via adb) | Which app used what, and when |
 
 Settings shows this list (read-only). If you turn one off in Android settings, Guard sends you back to setup.
@@ -111,7 +113,7 @@ eye.webhookUrl=https://workspace.ababilx.com/hooks/chat/<id>/<key>   # optional 
 ## Tests
 
 ```bash
-./gradlew :app:testDebugUnitTest                                   # 99 unit tests
+./gradlew :app:testDebugUnitTest                                   # 118 unit tests
 EYE_LOAD=1 ./gradlew :app:testDebugUnitTest --tests '*LoadTest*'   # parser at 10× a real phone: 682k lines in ~0.5 s
 ```
 
@@ -126,6 +128,7 @@ app/src/main/java/com/murad/eye/
 ├── collect/    the 15-minute job, boot restart, schedules
 ├── notify/     notification history + the live dashboard
 ├── summary/    daily report + AbabilX-only webhook check
+├── limits/     daily time limits, 24-hour locks, the block screen
 ├── perms/      the permission list and setup gate
 ├── profile/    name, age, photo (on the phone only)
 ├── lock/       PIN rules and session lock
@@ -137,6 +140,7 @@ app/src/main/java/com/murad/eye/
 - Android lets no app force its notification to stay expanded; Guard's card is ongoing and usually sits on top.
 - *Force stop* opens Android's App info page — only system apps may force-stop others.
 - The system access log needs the one-time `adb` step above.
+- Time limits are enforced by Guard while it runs; uninstalling Guard or force-stopping it in Android settings ends them (only a device-admin app could prevent that).
 
 ## Credits
 

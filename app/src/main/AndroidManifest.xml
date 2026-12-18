@@ -17,6 +17,8 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Uninstall button: shows Android's own uninstall prompt. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- Time limits: cover an app whose daily time is used up. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Show app names for every app in the log. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
 
@@ -42,6 +44,20 @@
         <activity
             android:name=".ui.SetupActivity"
             android:excludeFromRecents="true"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Own task, never in recents: it must not mix with Guard's screens or the locked app's. -->
+        <activity
+            android:name=".limits.BlockActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:taskAffinity="com.murad.eye.block" />
+
+        <activity
+            android:name=".ui.DailyReportActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 

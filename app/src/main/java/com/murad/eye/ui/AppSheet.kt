@@ -16,7 +16,7 @@ import java.time.ZoneId
 /** Bottom sheet for one app: actions on top, then everything it used, newest first, by day. */
 class AppSheet(private val activity: Activity, private val rows: Rows) {
 
-    fun show(app: AppUsage) {
+    fun show(app: AppUsage, usedTodayMs: Long = 0) {
         val dialog = Dialog(activity)
         val actions = AppActions(activity, app.packageName)
         val body = LinearLayout(activity).apply {
@@ -33,12 +33,13 @@ class AppSheet(private val activity: Activity, private val rows: Rows) {
             addView(button("Uninstall", actions.canUninstall(), danger = true) { dialog.dismiss(); actions.uninstall() })
         })
         val zone = ZoneId.systemDefault()
+        body.addView(com.murad.eye.limits.LimitSection(activity, app.packageName, usedTodayMs).view.apply { setPadding(0, dp(4), 0, dp(12)) })
         val list = DayGroups.withHeaders(app.events, { it.timeMillis }, zone, LocalDate.now(zone), Row::header, rows::tracking)
         body.addView(ListView(activity).apply {
             adapter = RowAdapter().also { it.show(list) }
             divider = null
             dividerHeight = dp(8)
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (activity.resources.displayMetrics.heightPixels * 0.55).toInt())
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (activity.resources.displayMetrics.heightPixels * 0.45).toInt())
         })
         dialog.setContentView(body)
         dialog.window?.apply {
