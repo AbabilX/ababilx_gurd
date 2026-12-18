@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Read Android's own access log. Granted once over adb: pm grant com.murad.eye android.permission.DUMP -->
+    <!-- Read Android's own access log. Granted once over adb: pm grant com.ababilx.guard android.permission.DUMP -->
     <uses-permission android:name="android.permission.DUMP" tools:ignore="ProtectedPermissions" />
     <!-- dumpsys appops also checks this one. Granted over adb (appops GET_USAGE_STATS). -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
@@ -54,7 +54,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:screenOrientation="portrait"
-            android:taskAffinity="com.murad.eye.block" />
+            android:taskAffinity="com.ababilx.guard.block" />
 
         <activity
             android:name=".ui.DailyReportActivity"
@@ -100,6 +100,10 @@
             android:name=".summary.SendJob"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <receiver
+            android:name=".adb.PairingReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".summary.SummaryReceiver"

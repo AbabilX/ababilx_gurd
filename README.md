@@ -10,7 +10,7 @@
 <p align="center">
   <img alt="Android 12+" src="https://img.shields.io/badge/Android-12%2B-3DF5B8?style=flat-square&logo=android&logoColor=white&labelColor=0B1020">
   <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-100%25-3DF5B8?style=flat-square&logo=kotlin&logoColor=white&labelColor=0B1020">
-  <img alt="No third-party libraries" src="https://img.shields.io/badge/libraries-none-3DF5B8?style=flat-square&labelColor=0B1020">
+  <img alt="Two libraries, both for on-phone setup" src="https://img.shields.io/badge/libraries-2-3DF5B8?style=flat-square&labelColor=0B1020">
   <img alt="No tracking" src="https://img.shields.io/badge/tracking-none-3DF5B8?style=flat-square&labelColor=0B1020">
   <img alt="License AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-3DF5B8?style=flat-square&labelColor=0B1020">
 </p>
@@ -49,7 +49,7 @@
 ## Privacy promises
 
 - **No internet** except the optional daily report, and that one only to an `https://….ababilx.com/hooks/chat/…` link you paste yourself. Every other address is refused, checked again right before each send.
-- **No analytics, no ads, no third-party libraries.** Only Android itself and Kotlin.
+- **No analytics, no ads.** Only two libraries, both used for the one-time on-phone setup: [libadb-android](https://github.com/MuntashirAkon/libadb-android) (Apache-2.0) and [Conscrypt](https://github.com/google/conscrypt) (Apache-2.0).
 - **Encrypted on the phone.** Notification text and phone numbers are sealed with AES-256-GCM; the key is protected by the phone's Android Keystore and never leaves it.
 - **Locked with your PIN.** A 4-digit PIN (stored only as a salted PBKDF2 hash) with a growing wait after wrong tries. Screenshots and the recent-apps preview are blocked.
 - **History is kept for 30 days**, then deleted automatically. Nothing is backed up to the cloud.
@@ -69,13 +69,17 @@ Call log · Notifications ┘                                                   
 
 1. Build it (below) or take an APK from Releases, and install it.
 2. Open **AbabilX Guard**. Setup walks you through: **about you** (age required, name and photo optional) → **make a PIN** → **allow every permission**. *Continue* stays locked until all are allowed.
-3. One permission needs a computer once — Android only grants the **system access log** through `adb`. Connect the phone with USB debugging on and run:
+3. The **system access log** is set up once through Android's own **Wireless debugging** — on the phone, no computer:
+   1. In setup, tap **Set up** on *System access log*. Developer options opens.
+   2. Turn on **Wireless debugging**, then tap **Pair device with pairing code**.
+   3. Guard's notification asks for the code — reply to it with the 6 digits shown in Settings.
+   4. Guard pairs with the phone itself, grants the permission, and says **Done ✓**. You can turn Wireless debugging off again.
+
+   No Developer options yet? Settings → About phone → tap *Build number* 7 times. From a computer instead:
 
    ```bash
-   adb shell pm grant com.murad.eye android.permission.DUMP && adb shell pm grant com.murad.eye android.permission.PACKAGE_USAGE_STATS
+   adb shell pm grant com.ababilx.guard android.permission.DUMP && adb shell pm grant com.ababilx.guard android.permission.PACKAGE_USAGE_STATS
    ```
-
-   The setup screen shows this command with a **Copy** button and ticks it off by itself once it's done. Turn USB debugging off afterwards.
 
 ### Permissions
 
@@ -88,7 +92,7 @@ Call log · Notifications ┘                                                   
 | Alarms | The daily report, on time |
 | Run in background | Keep watching when the screen is off |
 | Display over other apps | Cover an app whose time limit is used up |
-| System access log (`DUMP`, via adb) | Which app used what, and when |
+| System access log (`DUMP`, set up via Wireless debugging) | Which app used what, and when |
 
 Settings shows this list (read-only). If you turn one off in Android settings, Guard sends you back to setup.
 
@@ -113,7 +117,7 @@ eye.webhookUrl=https://workspace.ababilx.com/hooks/chat/<id>/<key>   # optional 
 ## Tests
 
 ```bash
-./gradlew :app:testDebugUnitTest                                   # 118 unit tests
+./gradlew :app:testDebugUnitTest                                   # 124 unit tests
 EYE_LOAD=1 ./gradlew :app:testDebugUnitTest --tests '*LoadTest*'   # parser at 10× a real phone: 682k lines in ~0.5 s
 ```
 
@@ -128,6 +132,7 @@ app/src/main/java/com/murad/eye/
 ├── collect/    the 15-minute job, boot restart, schedules
 ├── notify/     notification history + the live dashboard
 ├── summary/    daily report + AbabilX-only webhook check
+├── adb/        on-phone setup: pair with Wireless debugging, grant once
 ├── limits/     daily time limits, 24-hour locks, the block screen
 ├── perms/      the permission list and setup gate
 ├── profile/    name, age, photo (on the phone only)
@@ -139,7 +144,7 @@ app/src/main/java/com/murad/eye/
 
 - Android lets no app force its notification to stay expanded; Guard's card is ongoing and usually sits on top.
 - *Force stop* opens Android's App info page — only system apps may force-stop others.
-- The system access log needs the one-time `adb` step above.
+- The system access log needs the one-time Wireless debugging step above (Android allows it no other way).
 - Time limits are enforced by Guard while it runs; uninstalling Guard or force-stopping it in Android settings ends them (only a device-admin app could prevent that).
 
 ## Credits

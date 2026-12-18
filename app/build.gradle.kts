@@ -11,17 +11,19 @@ val localProps = Properties().apply {
 val webhookUrl: String = localProps.getProperty("eye.webhookUrl", "")
 
 android {
-    namespace = "com.murad.eye"
+    namespace = "com.ababilx.guard"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.murad.eye"
+        applicationId = "com.ababilx.guard"
         minSdk = 31
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
         buildConfigField("String", "WEBHOOK_URL", "\"$webhookUrl\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Real phones are ARM; leaving out x86 halves the TLS library's native code.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     // Release key + password also live in local.properties (not in git).
@@ -57,6 +59,10 @@ android {
 }
 
 dependencies {
+    // On-phone setup of the system access log: pair with the phone's own Wireless debugging
+    // and run one `pm grant`, no computer needed.
+    implementation("com.github.MuntashirAkon:libadb-android:3.1.1")
+    implementation("org.conscrypt:conscrypt-android:2.5.3")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
