@@ -32,9 +32,10 @@ class LimitSection(private val activity: Activity, private val pkg: String, priv
     private fun render() {
         val now = System.currentTimeMillis()
         val limit = store.get(pkg)
-        status.text = when (val s = LimitRules.state(limit?.minutes ?: 0, usedTodayMs, limit?.lockedUntil ?: 0, now)) {
+        status.text = when (val s = LimitRules.state(limit?.minutes ?: 0, usedTodayMs, limit?.lockedUntil ?: 0, now, limit?.extendedUntil ?: 0)) {
             LimitState.NoLimit -> if (LimitRules.canLimit(pkg)) "No limit. Used ${ScreenTime.format(usedTodayMs)} today." else "This app can't be limited."
-            is LimitState.Open -> "${ScreenTime.format(s.leftMs)} left today of ${ScreenTime.format(limit!!.minutes * 60_000L)}. Then locked for 24 hours."
+            is LimitState.Open -> if ((limit?.lockedUntil ?: 0) > now) "Extra time: ${ScreenTime.format(s.leftMs)} left (${LimitRules.extensionsLeft(limit!!.extensions)} of 10 extensions left)."
+                else "${ScreenTime.format(s.leftMs)} left today of ${ScreenTime.format(limit!!.minutes * 60_000L)}. Then locked for 24 hours."
             is LimitState.Locked -> "Locked until ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(s.until))}."
         }
         chips.removeAllViews()
@@ -46,10 +47,10 @@ class LimitSection(private val activity: Activity, private val pkg: String, priv
 
     private fun choose(minutes: Int) {
         if (store.set(pkg, minutes, System.currentTimeMillis())) render()
-        else Toast.makeText(activity, "Locked apps can only get a shorter limit until the lock ends", Toast.LENGTH_LONG).show()
+        else Toast.makeText(activity, "While locked, the limit can only get shorter or be turned Off", Toast.LENGTH_LONG).show()
     }
 
     private companion object {
-        val OPTIONS = listOf("15 min" to 15, "30 min" to 30, "1 h" to 60, "2 h" to 120, "3 h" to 180, "Off" to 0)
+        val OPTIONS = listOf("15 min" to 15, "30 min" to 30, "1 h" to 60, "2 h" to 120, "3 h" to 180, "Off for good" to 0)
     }
 }

@@ -42,12 +42,32 @@ class LimitRulesTest {
     }
 
     @Test
-    fun aLockedAppsLimitCannotBeRemovedOrRaised() {
+    fun aLockedAppsLimitCanBeTurnedOffButNotRaised() {
         val locked = now + day
-        assertFalse(LimitRules.canChange(currentMinutes = 60, newMinutes = 0, lockedUntil = locked, now = now))
+        assertTrue("Off is always allowed", LimitRules.canChange(currentMinutes = 60, newMinutes = 0, lockedUntil = locked, now = now))
         assertFalse(LimitRules.canChange(60, 120, locked, now))
         assertTrue("tightening is always fine", LimitRules.canChange(60, 30, locked, now))
         assertTrue(LimitRules.canChange(60, 0, lockedUntil = 0, now = now))
+    }
+
+    @Test
+    fun anExtensionOpensALockedAppForFiveMinutes() {
+        val lockedUntil = now + day
+        val extendedUntil = now + 5 * min
+        assertEquals(LimitState.Open(5 * min), LimitRules.state(60, 90 * min, lockedUntil, now, extendedUntil))
+        // Once the 5 minutes are over, the same lock is back (not a new 24 hours).
+        assertEquals(LimitState.Locked(lockedUntil, justNow = false), LimitRules.state(60, 90 * min, lockedUntil, now + 6 * min, extendedUntil))
+    }
+
+    @Test
+    fun tenExtensionsPerLock() {
+        assertTrue(LimitRules.canExtend(0))
+        assertTrue(LimitRules.canExtend(9))
+        assertFalse(LimitRules.canExtend(10))
+        assertEquals(10, LimitRules.MAX_EXTENSIONS)
+        assertEquals(5 * min, LimitRules.EXTENSION_MS)
+        assertEquals(7, LimitRules.extensionsLeft(3))
+        assertEquals(0, LimitRules.extensionsLeft(15))
     }
 
     @Test

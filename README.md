@@ -43,7 +43,7 @@
 | 📈 **Home** | Today at a glance: running apps, background uses, calls, alerts, screen time, an hour-by-hour chart, what kind of data was used, and the top background apps. |
 | 🔎 **Search & filters** | By app, kind of data, background only, time range (24 h · 7 days · 30 days), call type. |
 | 🧩 **Per-app sheet** | Tap an app: everything it did, by day, with **Open · Force stop · Uninstall** at the top. |
-| ⛔ **Time limits** | Give an app a daily limit (15 min – 3 h). Use it up and the app is **locked for 24 hours**: Guard covers it with a *Time's up* screen whenever it opens. A locked app's limit can only get shorter until the lock ends. |
+| ⛔ **Time limits** | Give an app a daily limit (15 min – 3 h). Use it up and the app is **locked for 24 hours**: Guard covers it with a *Time's up* screen whenever it opens. That screen offers **+5 minutes**, up to 10 times per lock. A limit can be turned **off for good** anytime in Guard; while locked it can otherwise only get shorter. |
 | 🗓 **Daily report** | An optional summary posted to your own **AbabilX** chat webhook. **You choose** what goes in (apps that used your data · screen time · calls · notifications per app) and **when** it is sent. Counts and times only — never message text, names or numbers. |
 
 ## Privacy promises
@@ -117,7 +117,7 @@ eye.webhookUrl=https://workspace.ababilx.com/hooks/chat/<id>/<key>   # optional 
 ## Tests
 
 ```bash
-./gradlew :app:testDebugUnitTest                                   # 124 unit tests
+./gradlew :app:testDebugUnitTest                                   # 126 unit tests
 EYE_LOAD=1 ./gradlew :app:testDebugUnitTest --tests '*LoadTest*'   # parser at 10× a real phone: 682k lines in ~0.5 s
 ```
 

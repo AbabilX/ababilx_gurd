@@ -41,14 +41,15 @@ class LimitWatcher(private val context: Context, private val worker: Handler) {
             screenTime = Collectors.screenTimeToday(context)
             screenTimeAt = now
         }
-        when (val s = LimitRules.state(limit.minutes, screenTime[pkg] ?: 0, limit.lockedUntil, now)) {
+        when (val s = LimitRules.state(limit.minutes, screenTime[pkg] ?: 0, limit.lockedUntil, now, limit.extendedUntil)) {
             is LimitState.Locked -> {
                 if (s.justNow) store.lock(pkg, s.until)
                 context.startActivity(
                     Intent(context, BlockActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                         .putExtra(BlockActivity.PKG, pkg)
-                        .putExtra(BlockActivity.UNTIL, s.until),
+                        .putExtra(BlockActivity.UNTIL, s.until)
+                        .putExtra(BlockActivity.EXTENSIONS_LEFT, LimitRules.extensionsLeft(if (s.justNow) 0 else limit.extensions)),
                 )
             }
             else -> Unit

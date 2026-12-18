@@ -62,10 +62,27 @@ class BlockActivity : Activity() {
                 setTextColor(getColor(R.color.on_accent))
                 setOnClickListener { goHome() }
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(54)).apply { topMargin = ui.dp(32) })
+            addView(extendButton(pkg, intent.getIntExtra(EXTENSIONS_LEFT, 0)), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(54)).apply { topMargin = ui.dp(10) })
             addView(ui.brand().apply { gravity = Gravity.CENTER }, ui.gapAbove(24))
         }
         setContentView(root)
         keepClearOfSystemBars(root)
+    }
+
+    /** "+5 minutes", at most 10 times per lock; then it is greyed out. */
+    private fun extendButton(pkg: String, left: Int) = TextView(this).apply {
+        text = if (left > 0) "+5 minutes · $left left" else "No extra time left"
+        textSize = 15f
+        gravity = Gravity.CENTER
+        setBackgroundResource(R.drawable.search_box)
+        setTextColor(getColor(if (left > 0) R.color.ink else R.color.ink_soft))
+        isEnabled = left > 0
+        setOnClickListener {
+            val remaining = LimitStore(this@BlockActivity).extend(pkg, System.currentTimeMillis())
+            if (remaining < 0) { text = "No extra time left"; isEnabled = false; return@setOnClickListener }
+            android.widget.Toast.makeText(this@BlockActivity, "5 more minutes · $remaining left", android.widget.Toast.LENGTH_SHORT).show()
+            finish() // the app underneath is usable again for 5 minutes
+        }
     }
 
     private fun goHome() {
@@ -80,5 +97,6 @@ class BlockActivity : Activity() {
     companion object {
         const val PKG = "pkg"
         const val UNTIL = "until"
+        const val EXTENSIONS_LEFT = "extensions_left"
     }
 }

@@ -12,6 +12,9 @@ sealed class LimitState {
 object LimitRules {
 
     const val LOCK_MS = 24L * 60 * 60 * 1000
+    /** "+5 minutes" on the Time's up screen, at most 10 times per lock. */
+    const val EXTENSION_MS = 5L * 60 * 1000
+    const val MAX_EXTENSIONS = 10
     private const val MIN_MINUTES = 5
     private const val MAX_MINUTES = 12 * 60
 
@@ -25,17 +28,24 @@ object LimitRules {
 
     fun validMinutes(minutes: Int): Boolean = minutes in MIN_MINUTES..MAX_MINUTES
 
-    fun state(limitMinutes: Int, usedMs: Long, lockedUntil: Long, now: Long): LimitState {
+    fun state(limitMinutes: Int, usedMs: Long, lockedUntil: Long, now: Long, extendedUntil: Long = 0): LimitState {
         if (limitMinutes <= 0) return LimitState.NoLimit
-        // A running lock always wins, even after screen time resets at midnight.
-        if (lockedUntil > now) return LimitState.Locked(lockedUntil, justNow = false)
+        // A running lock always wins, even after screen time resets at midnight,
+        // except during a "+5 minutes" extension.
+        if (lockedUntil > now) {
+            return if (extendedUntil > now) LimitState.Open(extendedUntil - now) else LimitState.Locked(lockedUntil, justNow = false)
+        }
         val left = limitMinutes * 60_000L - usedMs
         return if (left > 0) LimitState.Open(left) else LimitState.Locked(now + LOCK_MS, justNow = true)
     }
 
-    /** While an app is locked its limit may only get tighter: no removing it, no raising it. */
+    /** Off (0) is always allowed. While an app is locked its limit can otherwise only get tighter. */
     fun canChange(currentMinutes: Int, newMinutes: Int, lockedUntil: Long, now: Long): Boolean {
-        if (lockedUntil <= now) return true
+        if (newMinutes == 0 || lockedUntil <= now) return true
         return newMinutes in 1..currentMinutes
     }
+
+    fun canExtend(used: Int): Boolean = used < MAX_EXTENSIONS
+
+    fun extensionsLeft(used: Int): Int = (MAX_EXTENSIONS - used).coerceAtLeast(0)
 }
