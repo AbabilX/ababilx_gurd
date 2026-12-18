@@ -38,6 +38,11 @@ class SettingsPage(private val activity: Activity) {
                 Widgets.chip(activity, "Choose what and when", true) { activity.startActivity(android.content.Intent(activity, DailyReportActivity::class.java)) },
             ))
             addView(card(
+                text("Time limits", 17f, R.color.ink, heading = true),
+                text("Daily time per app; used up = locked for 24 hours.", 13f, R.color.ink_soft),
+                Widgets.chip(activity, "Open time limits", true) { activity.startActivity(android.content.Intent(activity, com.ababilx.guard.limits.LimitsActivity::class.java)) },
+            ))
+            addView(card(
                 text("You", 17f, R.color.ink, heading = true),
                 profileLine,
                 Widgets.chip(activity, "Edit profile", false) { activity.startActivity(android.content.Intent(activity, ProfileActivity::class.java)) },

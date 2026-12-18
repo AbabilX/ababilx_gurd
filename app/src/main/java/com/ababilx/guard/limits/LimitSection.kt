@@ -40,8 +40,9 @@ class LimitSection(private val activity: Activity, private val pkg: String, priv
         }
         chips.removeAllViews()
         if (!LimitRules.canLimit(pkg)) return
-        OPTIONS.forEach { (label, minutes) ->
-            chips.addView(Widgets.chip(activity, label, (limit?.minutes ?: 0) == minutes) { choose(minutes) })
+        // "Off for good" only means something once there is a limit to turn off.
+        OPTIONS.filter { (_, minutes) -> minutes > 0 || limit != null }.forEach { (label, minutes) ->
+            chips.addView(Widgets.chip(activity, label, limit?.minutes == minutes) { choose(minutes) })
         }
     }
 

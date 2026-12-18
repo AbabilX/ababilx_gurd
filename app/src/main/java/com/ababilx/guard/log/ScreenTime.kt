@@ -49,6 +49,9 @@ object ScreenTime {
         return total.filterValues { it > 0 }
     }
 
+    /** "12m today", or "Not used today". */
+    fun formatToday(ms: Long?): String = if (ms == null || ms <= 0) "Not used today" else "${format(ms)} today"
+
     fun format(ms: Long): String {
         val minutes = ms / 60_000
         return when {

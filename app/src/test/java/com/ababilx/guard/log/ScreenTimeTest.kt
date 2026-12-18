@@ -63,4 +63,11 @@ class ScreenTimeTest {
         assertEquals("12m", ScreenTime.format(12 * min + 30_000))
         assertEquals("3h 05m", ScreenTime.format(185 * min))
     }
+
+    @Test
+    fun todayLine() {
+        assertEquals("Not used today", ScreenTime.formatToday(null))
+        assertEquals("Not used today", ScreenTime.formatToday(0))
+        assertEquals("12m today", ScreenTime.formatToday(12 * min))
+    }
 }

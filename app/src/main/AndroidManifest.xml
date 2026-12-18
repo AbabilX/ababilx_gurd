@@ -57,6 +57,11 @@
             android:taskAffinity="com.ababilx.guard.block" />
 
         <activity
+            android:name=".limits.LimitsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
             android:name=".ui.DailyReportActivity"
             android:exported="false"
             android:screenOrientation="portrait" />

@@ -33,6 +33,7 @@ class HomePage(private val activity: Activity, private val onApp: (String) -> Un
         visibility = View.GONE
     }
 
+    private val limitsBox = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
     private val chart = HourChart(activity)
     private val peak = ui.text("", 12f, R.color.ink_soft)
     private val kinds = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
@@ -46,6 +47,8 @@ class HomePage(private val activity: Activity, private val onApp: (String) -> Un
             orientation = LinearLayout.VERTICAL
             addView(headerRow())
             addView(stats, ui.gapAbove(14))
+            addView(ui.card(ui.heading("Time limits"), limitsBox,
+                Widgets.chip(activity, "+ Add or change limits", true) { openLimits() }), ui.gapAbove(12))
             addView(ui.card(ui.heading("Screen time today"), screenTotal, screenApps), ui.gapAbove(12))
             addView(ui.card(ui.heading("Background uses today"), chart.also { it.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(150)) }, peak), ui.gapAbove(12))
             addView(ui.card(ui.heading("What was used today"), kinds), ui.gapAbove(12))
@@ -83,6 +86,7 @@ class HomePage(private val activity: Activity, private val onApp: (String) -> Un
         stats.addView(Widgets.stat(activity, notes.toString(), "alerts", warm = false, last = true))
 
         renderScreenTime(library, labels)
+        renderLimits(library, labels)
 
         val hours = com.ababilx.guard.log.RunningApps.backgroundByHour(library.access, today, zone)
         chart.show(hours, hour)
@@ -115,6 +119,20 @@ class HomePage(private val activity: Activity, private val onApp: (String) -> Un
             screenApps.addView(ui.barRow(0, pkg, labels.of(pkg), (ms / 1000).toInt(), (most / 1000).toInt(), valueText = com.ababilx.guard.log.ScreenTime.format(ms)).apply {
                 setOnClickListener { onApp(pkg) }
             })
+        }
+    }
+
+    private fun openLimits() = activity.startActivity(android.content.Intent(activity, com.ababilx.guard.limits.LimitsActivity::class.java))
+
+    /** Up to three limits (locked first); the full list is on the Time limits page. */
+    private fun renderLimits(library: Library, labels: AppLabels) {
+        limitsBox.removeAllViews()
+        val rows = com.ababilx.guard.limits.LimitList.rows(
+            com.ababilx.guard.limits.LimitStore(activity).all().values.toList(), library.screenTime, System.currentTimeMillis(), labels::of,
+        )
+        if (rows.isEmpty()) limitsBox.addView(ui.text("No limits yet. Give an app a daily time and Guard locks it for 24 hours when it's used up.", 13f, R.color.ink_soft))
+        rows.take(3).forEach { r ->
+            limitsBox.addView(ui.barRow(0, r.pkg, r.name, if (r.locked) 0 else 1, 1, alert = r.locked, valueText = r.line).apply { setOnClickListener { openLimits() } })
         }
     }
 }
