@@ -126,7 +126,7 @@ On-device load tests (real SQLite + Keystore) live in `app/src/androidTest` — 
 ## Project layout
 
 ```
-app/src/main/java/com/murad/eye/
+app/src/main/java/com/ababilx/guard/
 ├── log/        parsing Android's logs: app ops, running apps, screen time
 ├── store/      encrypted SQLite (Vault, Seal), retention
 ├── collect/    the 15-minute job, boot restart, schedules
