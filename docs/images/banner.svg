@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1020"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.22" cy="0.5" r="0.35">
+      <stop offset="0" stop-color="#3DF5B8" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#3DF5B8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="420" rx="36" fill="url(#bg)"/>
+  <rect width="1280" height="420" rx="36" fill="url(#glow)"/>
+  <!-- radar rings -->
+  <g fill="none" stroke="#1F6B5A" stroke-width="2" opacity="0.7">
+    <circle cx="285" cy="210" r="150"/>
+    <circle cx="285" cy="210" r="105"/>
+  </g>
+  <!-- shield + eye (same shape as the app icon) -->
+  <g transform="translate(285 210) scale(3.4) translate(-54 -54)">
+    <path fill="#3DF5B8" d="M54,27 L75,34.5 Q77,35.2 77,37.5 L77,52 C77,66 67.5,76.5 55.2,81.6 Q54,82.1 52.8,81.6 C40.5,76.5 31,66 31,52 L31,37.5 Q31,35.2 33,34.5 Z"/>
+    <path fill="#0B1020" d="M41,54 C45,46.5 63,46.5 67,54 C63,61.5 45,61.5 41,54 Z"/>
+    <circle fill="#3DF5B8" cx="54" cy="54" r="5"/>
+  </g>
+  <circle cx="400" cy="120" r="9" fill="#FF7A7A"/>
+  <text x="520" y="150" fill="#3DF5B8" font-family="Space Grotesk, Inter, Helvetica, Arial, sans-serif" font-size="30" letter-spacing="9">ABABILX</text>
+  <text x="515" y="240" fill="#F2F4F8" font-family="Space Grotesk, Inter, Helvetica, Arial, sans-serif" font-size="96" font-weight="700">Guard</text>
+  <text x="520" y="300" fill="#8A90A0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="30">See which apps watch you — and when.</text>
+  <text x="520" y="345" fill="#8A90A0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="24">Location · Mic · Camera · Contacts · SMS · Call log · Clipboard · Screen time</text>
+</svg>

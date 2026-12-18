@@ -1,0 +1,34 @@
+package com.murad.eye.summary
+
+import android.content.Context
+import com.murad.eye.collect.Collectors
+import com.murad.eye.collect.Schedules
+import com.murad.eye.store.EyeDb
+import com.murad.eye.store.Stores
+import com.murad.eye.ui.AppLabels
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** Builds one day's report and posts it. Safe to repeat: the webhook keeps one post per event id. */
+object SummaryRunner {
+
+    /** Returns true when there is nothing left to do (sent, or refused for good). */
+    fun sendDay(context: Context, day: LocalDate): Boolean {
+        val url = WebhookStore(context).current() ?: return true // reports are off
+        runCatching { Collectors.runAll(context) }
+        val zone = ZoneId.systemDefault()
+        val from = day.atStartOfDay(zone).toInstant().toEpochMilli()
+        val to = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val stores = Stores(EyeDb.get(context))
+        val counts = DayCounts(stores.callCount(from, to), stores.notificationCountsByApp(from, to), stores.screenTime(day.toString()))
+        val labels = AppLabels(context)
+        val text = DailySummary.build(day, stores.accessSince(from, to, limit = 200_000), zone, counts) { labels.of(it) }
+
+        val status = WebhookSender.send(url, text, DailySummary.eventId(day))
+        if (WebhookSender.shouldRetry(status)) {
+            Schedules.scheduleResend(context, day)
+            return false
+        }
+        return true
+    }
+}

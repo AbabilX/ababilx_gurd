@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light theme: cool white, deeper mint so it reads on white, red-coral for background use. -->
+    <color name="bg">#F6F8FC</color>
+    <color name="card">#FFFFFF</color>
+    <color name="chip">#EEF1F7</color>
+    <color name="line">#DDE3EE</color>
+    <color name="ink">#0E1424</color>
+    <color name="ink_soft">#5D6780</color>
+    <color name="accent">#0C9A76</color>
+    <color name="accent_soft">#DDF5EC</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="pink">#D6455A</color>
+    <color name="pink_soft">#FDE7EA</color>
+    <color name="pink_line">#F4C7CF</color>
+    <color name="mint">#5D6780</color>
+    <color name="mint_soft">#EEF1F7</color>
+    <!-- The launcher icon keeps one look in both themes. -->
+    <color name="icon_bg">#0B1020</color>
+</resources>
